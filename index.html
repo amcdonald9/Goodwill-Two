@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Academy at Goodwill — Quiz Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#D32F2F;--red-dark:#9A1F1F;--red-glow:rgba(211,47,47,0.22);
+  --navy:#1A3A6B;--navy-mid:#1e3f73;--navy-dark:#0D1F3C;--navy-deep:#07111F;
+  --gold:#F5C842;--white:#FFF;--off:#F2F4F8;--muted:#8A97B0;
+  --ok:#22C55E;--ok-bg:rgba(34,197,94,0.12);
+  --err:#EF4444;--err-bg:rgba(239,68,68,0.12);
+  --card:rgba(255,255,255,0.04);--bdr:rgba(255,255,255,0.08);
+  --tag:rgba(245,200,66,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--navy-deep);color:#fff;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;opacity:.35;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E")}
+
+.screen{display:none;min-height:100vh;position:relative;z-index:1;flex-direction:column}
+.screen.active{display:flex}
+
+/* HEADER */
+.hdr{background:rgba(13,31,60,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;gap:14px;padding:12px 24px;position:sticky;top:0;z-index:200}
+.logo-pill{display:flex;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.lr{background:var(--red);padding:7px 12px}
+.lr span{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:#fff;line-height:1.05;display:block;letter-spacing:1px}
+.ln{background:#253F77;padding:7px 10px;border-left:1px solid rgba(255,255,255,.1)}
+.lg{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:#fff;letter-spacing:-1px}
+.hdr-lbl{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:3px;color:rgba(255,255,255,.65);margin-left:4px}
+.hdr-acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.hbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.7);
+  padding:6px 16px;border-radius:5px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.8rem;
+  cursor:pointer;transition:all .2s;letter-spacing:.5px;text-transform:uppercase}
+.hbtn:hover{background:rgba(255,255,255,.14);color:#fff}
+.streak-chip{display:none;align-items:center;gap:6px;
+  background:linear-gradient(135deg,rgba(245,200,66,.15),rgba(245,200,66,.05));
+  border:1px solid rgba(245,200,66,.3);padding:5px 12px;border-radius:20px;
+  font-family:'DM Mono',sans-serif;font-weight:500;font-size:.82rem;color:var(--gold)}
+.streak-chip.on{display:flex}
+
+/* HOME */
+#home{background:linear-gradient(160deg,var(--navy-dark),var(--navy-deep) 65%)}
+.hero{padding:52px 28px 44px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 55% 65% at 50% -10%,rgba(211,47,47,.18),transparent 70%);pointer-events:none}
+.eyebrow{font-family:'DM Mono',sans-serif;font-size:.7rem;letter-spacing:4px;color:var(--red);
+  text-transform:uppercase;margin-bottom:14px;font-weight:500}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,9vw,5.8rem);
+  color:#fff;line-height:.9;letter-spacing:3px;margin-bottom:14px}
+.hero h1 em{color:var(--red);font-style:normal}
+.hero p{color:var(--muted);font-size:1rem;max-width:420px;margin:0 auto;line-height:1.6}
+.mode-row{display:flex;gap:0;background:rgba(255,255,255,.04);border:1px solid var(--bdr);
+  border-radius:10px;overflow:hidden;max-width:460px;margin:28px auto 0}
+.mopt{flex:1;padding:12px 8px;background:transparent;border:none;color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.84rem;cursor:pointer;
+  transition:all .25s;text-align:center;border-right:1px solid var(--bdr)}
+.mopt:last-child{border-right:none}
+.mopt.active{background:var(--red);color:#fff}
+.mopt .mi{display:block;font-size:1.2rem;margin-bottom:4px}
+
+.crs-sec{padding:8px 22px 48px;max-width:1080px;margin:0 auto;width:100%}
+.sec-lbl{font-family:'DM Mono',sans-serif;font-size:.68rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.crs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.ccard{background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  border:1px solid var(--bdr);border-radius:12px;overflow:hidden;cursor:pointer;
+  transition:transform .25s,border-color .25s,box-shadow .25s;position:relative}
+.ccard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--red-glow),transparent 60%);
+  opacity:0;transition:opacity .3s;border-radius:12px}
+.ccard:hover{transform:translateY(-4px);border-color:rgba(211,47,47,.4);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.ccard:hover::before{opacity:1}
+.ccard-accent{height:3px;background:linear-gradient(90deg,var(--red),var(--red-dark))}
+.ccard-in{padding:20px}
+.ccard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.cico{width:46px;height:46px;border-radius:10px;background:rgba(211,47,47,.12);
+  border:1px solid rgba(211,47,47,.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.cqc{font-family:'DM Mono',sans-serif;font-size:.7rem;color:var(--muted);letter-spacing:1px;
+  background:rgba(255,255,255,.05);border:1px solid var(--bdr);padding:4px 10px;border-radius:20px}
+.ccard h3{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:1.5px;color:#fff;margin-bottom:3px}
+.ccard p{font-size:.78rem;color:var(--muted);line-height:1.5}
+.ccard-ft{padding:12px 20px;border-top:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.15)}
+.ctags{display:flex;gap:6px;flex-wrap:wrap}
+.ctag{font-size:.66rem;font-weight:600;letter-spacing:.5px;background:var(--tag);
+  border:1px solid rgba(245,200,66,.2);color:var(--gold);padding:3px 8px;border-radius:4px;text-transform:uppercase}
+.go-btn{background:var(--red);color:#fff;border:none;border-radius:6px;padding:7px 14px;
+  font-family:'Bebas Neue',sans-serif;font-size:.9rem;letter-spacing:1.5px;cursor:pointer;transition:background .2s}
+.go-btn:hover{background:var(--red-dark)}
+
+/* QUIZ SCREEN */
+#quiz{background:linear-gradient(160deg,var(--navy-dark),var(--navy-deep) 80%)}
+.quiz-wrap{flex:1;display:flex;flex-direction:column;max-width:800px;margin:0 auto;width:100%;padding:22px 18px 36px}
+.prog-sec{margin-bottom:22px}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prog-lbl{font-family:'DM Mono',sans-serif;font-size:.7rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.prog-ct{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--red);letter-spacing:1px}
+.prog-track{height:6px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--red),#FF6B6B);border-radius:99px;
+  transition:width .5s cubic-bezier(.4,0,.2,1);position:relative}
+.prog-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:18px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25));border-radius:99px}
+
+.q-tag{display:inline-flex;align-items:center;
+  background:var(--tag);border:1px solid rgba(245,200,66,.2);color:var(--gold);
+  padding:5px 12px;border-radius:6px;font-family:'DM Mono',sans-serif;
+  font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;margin-bottom:14px}
+
+.q-card{background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--bdr);border-radius:14px;padding:30px;margin-bottom:18px;position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:-50px;right:-50px;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(211,47,47,.07),transparent 70%);pointer-events:none}
+.q-num{font-family:'DM Mono',sans-serif;font-size:.66rem;letter-spacing:3px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:10px}
+.q-txt{font-family:'DM Sans',sans-serif;font-size:clamp(1.05rem,2.4vw,1.3rem);font-weight:600;
+  line-height:1.4;color:#fff}
+
+.ans-list{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.abtn{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:10px;
+  padding:15px 17px;color:#fff;font-family:'DM Sans',sans-serif;font-size:.93rem;font-weight:500;
+  cursor:pointer;text-align:left;display:flex;align-items:center;gap:13px;transition:all .2s;position:relative;overflow:hidden}
+.abtn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(211,47,47,.1),transparent);
+  opacity:0;transition:opacity .2s}
+.abtn:hover:not(:disabled)::before{opacity:1}
+.abtn:hover:not(:disabled){border-color:rgba(211,47,47,.4);transform:translateX(3px)}
+.altr{width:33px;height:33px;border-radius:7px;background:rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;
+  font-size:.95rem;letter-spacing:1px;color:var(--muted);flex-shrink:0;transition:all .2s}
+.abtn:hover:not(:disabled) .altr{background:rgba(211,47,47,.2);color:#fff}
+.abtn.correct{background:var(--ok-bg)!important;border-color:var(--ok)!important;transform:none!important}
+.abtn.correct .altr{background:var(--ok);color:#fff}
+.abtn.wrong{background:var(--err-bg)!important;border-color:var(--err)!important;opacity:.65;transform:none!important}
+.abtn.wrong .altr{background:var(--err);color:#fff}
+.abtn:disabled{cursor:default}
+.achk{margin-left:auto;font-size:1.05rem;opacity:0;transition:opacity .2s;flex-shrink:0}
+.abtn.correct .achk,.abtn.wrong .achk{opacity:1}
+
+.exp-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
+  border-left:3px solid var(--ok);border-radius:10px;padding:15px 18px;
+  margin-bottom:18px;display:none;animation:slideUp .3s ease}
+.exp-box.on{display:block}
+.exp-box.w{border-left-color:var(--err)}
+.exp-res{font-family:'Bebas Neue',sans-serif;font-size:.95rem;letter-spacing:2px;margin-bottom:5px}
+.exp-box:not(.w) .exp-res{color:var(--ok)}
+.exp-box.w .exp-res{color:var(--err)}
+.exp-txt{font-size:.85rem;line-height:1.6;color:rgba(255,255,255,.7)}
+
+.ctrl-row{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.rev-btn,.nxt-btn{padding:12px 26px;border-radius:8px;font-family:'Bebas Neue',sans-serif;
+  font-size:.95rem;letter-spacing:2px;cursor:pointer;border:none;transition:all .2s}
+.rev-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.7)}
+.rev-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.nxt-btn{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;
+  box-shadow:0 4px 18px rgba(211,47,47,.3);display:none}
+.nxt-btn.on{display:block}
+.nxt-btn:hover{transform:translateY(-1px);box-shadow:0 6px 26px rgba(211,47,47,.4)}
+
+.stats-bar{background:rgba(13,31,60,.9);backdrop-filter:blur(12px);
+  border-top:1px solid var(--bdr);padding:12px 24px;display:flex;gap:0;justify-content:center}
+.stat{text-align:center;flex:1;max-width:110px;position:relative}
+.stat+.stat::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:1px;background:var(--bdr)}
+.sv{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:#fff;display:block;line-height:1}
+.sv.g{color:var(--ok)}.sv.r{color:var(--err)}.sv.gold{color:var(--gold)}
+.sl{font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);
+  font-weight:600;margin-top:2px;font-family:'DM Mono',sans-serif}
+
+/* STUDY TABS */
+.stab-bar{display:flex;gap:0;background:rgba(255,255,255,.04);border:1px solid var(--bdr);
+  border-radius:8px;overflow:hidden;margin-bottom:20px;align-self:stretch}
+.stab{flex:1;padding:10px;background:transparent;border:none;color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;
+  transition:all .2s;letter-spacing:.3px;border-right:1px solid var(--bdr)}
+.stab:last-child{border-right:none}
+.stab.active{background:var(--red);color:#fff}
+
+/* FLASHCARDS */
+.fc-wrap{flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:28px 18px 36px;max-width:680px;margin:0 auto;width:100%}
+.fc-prog{font-family:'DM Mono',sans-serif;font-size:.72rem;letter-spacing:2px;
+  color:var(--muted);text-transform:uppercase;margin-bottom:22px}
+.fc-scene{width:100%;perspective:1200px;margin-bottom:22px;cursor:pointer}
+.fc-card{width:100%;min-height:270px;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.fc-card.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;width:100%;min-height:270px;border-radius:16px;
+  backface-visibility:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:38px;text-align:center}
+.fc-front{background:linear-gradient(135deg,rgba(26,58,107,.8),rgba(13,31,60,.9));border:1px solid rgba(26,58,107,.8)}
+.fc-back{background:linear-gradient(135deg,rgba(211,47,47,.2),rgba(154,31,31,.15));
+  border:1px solid rgba(211,47,47,.3);transform:rotateY(180deg)}
+.fc-lbl{font-family:'DM Mono',sans-serif;font-size:.63rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.fc-txt{font-family:'DM Sans',sans-serif;font-weight:600;font-size:1.18rem;line-height:1.4;color:#fff}
+.fc-taglbl{margin-top:14px;font-family:'DM Mono',sans-serif;font-size:.63rem;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gold);background:var(--tag);padding:4px 10px;
+  border-radius:4px;border:1px solid rgba(245,200,66,.2)}
+.fc-hint{font-size:.7rem;color:var(--muted);font-family:'DM Mono',sans-serif;
+  letter-spacing:1px;margin-bottom:18px;text-transform:uppercase}
+.fc-nav{display:flex;gap:10px;align-items:center}
+.fc-nbtn{background:rgba(255,255,255,.06);border:1px solid var(--bdr);color:rgba(255,255,255,.7);
+  padding:10px 22px;border-radius:8px;font-family:'Bebas Neue',sans-serif;
+  font-size:.95rem;letter-spacing:2px;cursor:pointer;transition:all .2s}
+.fc-nbtn:hover{background:rgba(255,255,255,.12);color:#fff}
+.fc-ctr{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;color:#fff;min-width:70px;text-align:center;letter-spacing:2px}
+
+/* TIMED */
+#timed{background:linear-gradient(160deg,var(--navy-dark),var(--navy-deep) 80%)}
+.timer-ribbon{background:rgba(13,31,60,.9);border-bottom:1px solid var(--bdr);
+  padding:14px 24px;display:flex;align-items:center;justify-content:center;gap:18px}
+.t-circle{position:relative;width:66px;height:66px}
+.t-svg{transform:rotate(-90deg)}
+.t-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:4}
+.t-arc{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;
+  stroke-dasharray:170;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .5s}
+.t-arc.urg{stroke:#FF5252}
+.t-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.t-val{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:#fff;letter-spacing:1px;line-height:1}
+.t-lbl2{font-size:.42rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:'DM Mono',sans-serif}
+.t-info{text-align:center}
+.t-name{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;color:#fff}
+.t-sub{font-size:.72rem;color:var(--muted);font-family:'DM Mono',sans-serif;letter-spacing:1px}
+
+/* RESULTS */
+#results{background:linear-gradient(160deg,var(--navy-dark),var(--navy-deep));justify-content:center;align-items:center}
+.res-wrap{display:flex;flex-direction:column;align-items:center;padding:40px 22px;max-width:540px;width:100%;text-align:center}
+.r-ring{position:relative;width:156px;height:156px;margin-bottom:26px}
+.r-ring-svg{transform:rotate(-90deg)}
+.rtrack{fill:none;stroke:rgba(255,255,255,.06);stroke-width:8}
+.rfill{fill:none;stroke:var(--err);stroke-width:8;stroke-linecap:round;
+  stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.rfill.hi{stroke:var(--ok)}.rfill.mid{stroke:var(--gold)}
+.r-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.r-pct{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:#fff;line-height:1;letter-spacing:2px}
+.r-pct-lbl{font-size:.6rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-family:'DM Mono',sans-serif}
+.r-badge{display:inline-block;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);
+  color:var(--gold);padding:4px 16px;border-radius:20px;font-family:'DM Mono',sans-serif;
+  font-size:.68rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.r-title{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:3px;color:#fff;margin-bottom:7px}
+.r-sub{font-size:.88rem;color:var(--muted);line-height:1.6;margin-bottom:28px;max-width:360px}
+.r-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--bdr);
+  border-radius:10px;overflow:hidden;width:100%;margin-bottom:28px}
+.rcell{background:rgba(255,255,255,.03);padding:16px 10px;text-align:center}
+.rcell .rv{font-family:'Bebas Neue',sans-serif;font-size:2.1rem;display:block;line-height:1}
+.rcell .rl{font-family:'DM Mono',sans-serif;font-size:.63rem;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.rcell.c .rv{color:var(--ok)}.rcell.w .rv{color:var(--err)}.rcell.s .rv{color:var(--gold)}
+.r-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rbtn{padding:12px 28px;border-radius:8px;font-family:'Bebas Neue',sans-serif;
+  font-size:.95rem;letter-spacing:2px;cursor:pointer;border:none;transition:all .2s}
+.rbtn.p{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;box-shadow:0 4px 18px rgba(211,47,47,.3)}
+.rbtn.p:hover{transform:translateY(-2px);box-shadow:0 6px 26px rgba(211,47,47,.4)}
+.rbtn.g{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.7)}
+.rbtn.g:hover{background:rgba(255,255,255,.12);color:#fff}
+
+/* ANIMATIONS */
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes streakPop{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.qin{animation:slideUp .32s cubic-bezier(.4,0,.2,1)}
+
+/* CONFETTI CANVAS */
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9999;display:none}
+
+@media(max-width:580px){
+  .hero h1{font-size:2.8rem}
+  .crs-grid{grid-template-columns:1fr}
+  .quiz-wrap{padding:14px 12px 28px}
+  .q-card{padding:20px}
+  .r-title{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <header class="hdr">
+    <div class="logo-pill"><div class="lr"><span>The</span><span>Academy</span></div><div class="ln"><span class="lg">g</span></div></div>
+    <span class="hdr-lbl">Quiz Center</span>
+  </header>
+  <div class="hero">
+    <div class="eyebrow">The Academy at Goodwill</div>
+    <h1>Know Your<br><em>Material.</em></h1>
+    <p>Select a course, choose your mode. Questions and answers shuffle every session.</p>
+    <div class="mode-row">
+      <button class="mopt active" onclick="setMode('classroom')" data-mode="classroom"><span class="mi">📽️</span>Classroom</button>
+      <button class="mopt" onclick="setMode('study')" data-mode="study"><span class="mi">📖</span>Study</button>
+      <button class="mopt" onclick="setMode('timed')" data-mode="timed"><span class="mi">⏱️</span>Timed Test</button>
+    </div>
+  </div>
+  <div class="crs-sec">
+    <div class="sec-lbl">Choose a Course</div>
+    <div class="crs-grid" id="coursesGrid"></div>
+  </div>
+</div>
+
+<!-- QUIZ (classroom + study) -->
+<div id="quiz" class="screen">
+  <header class="hdr">
+    <div class="logo-pill"><div class="lr"><span>The</span><span>Academy</span></div><div class="ln"><span class="lg">g</span></div></div>
+    <span class="hdr-lbl" id="qHdrTitle">Quiz</span>
+    <div class="hdr-acts">
+      <div class="streak-chip" id="streakChip">🔥 <span id="streakNum">0</span> streak</div>
+      <button class="hbtn" onclick="confirmExit()">Exit</button>
+    </div>
+  </header>
+  <div style="max-width:800px;margin:14px auto 0;width:100%;padding:0 18px;display:none" id="stabWrap">
+    <div class="stab-bar">
+      <button class="stab active" onclick="setStudySub('quiz')">Self-Paced Quiz</button>
+      <button class="stab" onclick="setStudySub('flashcard')">Flashcards</button>
+    </div>
+  </div>
+
+  <!-- Quiz panel -->
+  <div class="quiz-wrap" id="quizPanel">
+    <div class="prog-sec">
+      <div class="prog-meta"><span class="prog-lbl">Progress</span><span class="prog-ct" id="progCt">1 / 25</span></div>
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+    <div class="q-tag" id="qTag">Topic</div>
+    <div class="q-card qin" id="qCard">
+      <div class="q-num" id="qNum">Question 01</div>
+      <div class="q-txt" id="qTxt">Loading...</div>
+    </div>
+    <div class="ans-list" id="ansList"></div>
+    <div class="exp-box" id="expBox">
+      <div class="exp-res" id="expRes"></div>
+      <div class="exp-txt" id="expTxt"></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="rev-btn" id="revBtn" onclick="revealAnswer()">Reveal Answer</button>
+      <button class="nxt-btn" id="nxtBtn" onclick="advance()">Next Question →</button>
+    </div>
+  </div>
+
+  <!-- Flashcard panel -->
+  <div style="display:none" id="fcPanel">
+    <div class="fc-wrap">
+      <div class="fc-prog" id="fcProg">Card 1 of 25</div>
+      <div class="fc-scene" onclick="flipCard()">
+        <div class="fc-card" id="fcCard">
+          <div class="fc-face fc-front">
+            <div class="fc-lbl">Question</div>
+            <div class="fc-txt" id="fcFront">Loading...</div>
+            <div class="fc-taglbl" id="fcTagLbl">Topic</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-lbl">Answer</div>
+            <div class="fc-txt" id="fcBack">Loading...</div>
+          </div>
+        </div>
+      </div>
+      <p class="fc-hint">Tap card to reveal answer</p>
+      <div class="fc-nav">
+        <button class="fc-nbtn" onclick="fcNav(-1)">← Prev</button>
+        <span class="fc-ctr" id="fcCtr">1 / 25</span>
+        <button class="fc-nbtn" onclick="fcNav(1)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar" id="statsBar">
+    <div class="stat"><span class="sv g" id="stCor">0</span><span class="sl">Correct</span></div>
+    <div class="stat"><span class="sv r" id="stInc">0</span><span class="sl">Incorrect</span></div>
+    <div class="stat"><span class="sv gold" id="stStr">0</span><span class="sl">Streak</span></div>
+    <div class="stat"><span class="sv" id="stRem">—</span><span class="sl">Left</span></div>
+  </div>
+</div>
+
+<!-- TIMED -->
+<div id="timed" class="screen">
+  <header class="hdr">
+    <div class="logo-pill"><div class="lr"><span>The</span><span>Academy</span></div><div class="ln"><span class="lg">g</span></div></div>
+    <span class="hdr-lbl">Timed Test</span>
+    <div class="hdr-acts">
+      <div class="streak-chip" id="tStreakChip">🔥 <span id="tStreakNum">0</span> streak</div>
+      <button class="hbtn" onclick="confirmExit()">Exit</button>
+    </div>
+  </header>
+  <div class="timer-ribbon">
+    <div class="t-circle">
+      <svg class="t-svg" width="66" height="66" viewBox="0 0 66 66">
+        <circle class="t-track" cx="33" cy="33" r="27"/>
+        <circle class="t-arc" id="tArc" cx="33" cy="33" r="27"/>
+      </svg>
+      <div class="t-inner"><span class="t-val" id="tVal">25:00</span><span class="t-lbl2">left</span></div>
+    </div>
+    <div class="t-info">
+      <div class="t-name" id="tCourseName">Course</div>
+      <div class="t-sub">Question <span id="tQNum">1</span> of <span id="tQTot">25</span></div>
+    </div>
+  </div>
+  <div class="quiz-wrap" style="padding-top:14px">
+    <div class="prog-track" style="margin-bottom:18px"><div class="prog-fill" id="tProgFill" style="width:0%"></div></div>
+    <div class="q-tag" id="tTag">Topic</div>
+    <div class="q-card qin" id="tCard">
+      <div class="q-num" id="tNum">Question 01</div>
+      <div class="q-txt" id="tTxt">Loading...</div>
+    </div>
+    <div class="ans-list" id="tAnsList"></div>
+    <div class="exp-box" id="tExpBox">
+      <div class="exp-res" id="tExpRes"></div>
+      <div class="exp-txt" id="tExpTxt"></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="nxt-btn on" id="tNxtBtn" onclick="tAdvance()" style="display:none">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <header class="hdr">
+    <div class="logo-pill"><div class="lr"><span>The</span><span>Academy</span></div><div class="ln"><span class="lg">g</span></div></div>
+    <span class="hdr-lbl">Results</span>
+  </header>
+  <div class="res-wrap">
+    <div class="r-ring">
+      <svg class="r-ring-svg" width="156" height="156" viewBox="0 0 156 156">
+        <circle class="rtrack" cx="78" cy="78" r="70"/>
+        <circle class="rfill" id="rfill" cx="78" cy="78" r="70"/>
+      </svg>
+      <div class="r-inner"><span class="r-pct" id="rPct">0%</span><span class="r-pct-lbl">Score</span></div>
+    </div>
+    <div class="r-badge" id="rBadge">Completed</div>
+    <div class="r-title" id="rTitle">Well Done</div>
+    <div class="r-sub" id="rSub">Keep pushing.</div>
+    <div class="r-grid">
+      <div class="rcell c"><span class="rv" id="rCor">0</span><span class="rl">Correct</span></div>
+      <div class="rcell w"><span class="rv" id="rInc">0</span><span class="rl">Incorrect</span></div>
+      <div class="rcell s"><span class="rv" id="rBest">0</span><span class="rl">Best Streak</span></div>
+    </div>
+    <div class="r-btns">
+      <button class="rbtn p" onclick="retryQuiz()">Try Again</button>
+      <button class="rbtn g" onclick="goHome()">Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// QUESTION BANK — 25 per course, 150 total
+// ═══════════════════════════════════════════
+const COURSES=[
+{id:'ccma',name:'CCMA',full:'Certified Clinical Medical Assistant',icon:'🩺',
+ desc:'13–16 week program · 192 contact hours · NHA Certification',tags:['Clinical','Patient Care','Front Office'],
+ questions:[
+  {q:"What does CCMA stand for?",a:0,opts:["Certified Clinical Medical Assistant","Certified Care Management Associate","Clinical Coordination of Medical Assessments","Certified Community Medical Aide"],tag:"Certification",exp:"CCMA stands for Certified Clinical Medical Assistant. Certification is awarded through the National Healthcareer Association (NHA)."},
+  {q:"Which vital sign measures the force of blood against artery walls?",a:1,opts:["Respiratory rate","Blood pressure","Body temperature","Pulse oximetry"],tag:"Patient Care",exp:"Blood pressure measures the force of blood pushing against arterial walls, recorded as systolic over diastolic (e.g., 120/80 mmHg)."},
+  {q:"EHR stands for:",a:2,opts:["Emergency Health Response","External Health Review","Electronic Health Records","Enrolled Health Registry"],tag:"Front Office",exp:"EHR stands for Electronic Health Records — digital patient records maintained across healthcare providers."},
+  {q:"Phlebotomy is the practice of:",a:0,opts:["Drawing blood samples","Reading X-rays","Administering IV fluids","Performing EKGs"],tag:"Clinical Skills",exp:"Phlebotomy involves drawing blood from patients for laboratory analysis — a core CCMA clinical skill."},
+  {q:"An EKG measures:",a:3,opts:["Lung capacity","Blood oxygen levels","Muscle reflexes","Electrical activity of the heart"],tag:"Clinical Skills",exp:"An electrocardiogram (EKG/ECG) records the heart's electrical signals to detect arrhythmias and other cardiac conditions."},
+  {q:"Which organization certifies CCMAs?",a:1,opts:["OSHA","National Healthcareer Association (NHA)","American Medical Association","Red Cross"],tag:"Certification",exp:"The NHA (National Healthcareer Association) administers the CCMA certification examination."},
+  {q:"PersonAbility training focuses on:",a:2,opts:["Anatomy and physiology","Medication dispensing","Professional soft skills and patient interaction","Lab procedures"],tag:"Professional Skills",exp:"PersonAbility training develops interpersonal skills, empathy, and professionalism needed for effective patient and team communication."},
+  {q:"Intramuscular injections deliver medication into:",a:0,opts:["Muscle tissue","The bloodstream directly","Fatty tissue beneath skin","The spinal canal"],tag:"Clinical Skills",exp:"IM injections deliver medication into muscle tissue — common sites include the deltoid and gluteal muscles."},
+  {q:"Normal adult resting heart rate is:",a:3,opts:["40–60 bpm","120–160 bpm","80–100 bpm","60–100 bpm"],tag:"Patient Care",exp:"Normal adult resting heart rate is 60–100 beats per minute. Below 60 is bradycardia; above 100 is tachycardia."},
+  {q:"Which front office duty does a CCMA perform?",a:1,opts:["Prescribing medications","Checking patients in and out","Performing surgery","Reading diagnostic imaging"],tag:"Front Office",exp:"CCMAs handle front office tasks including patient check-in/check-out, answering calls, and managing inquiries."},
+  {q:"Normal adult body temperature in Fahrenheit is approximately:",a:2,opts:["95.0°F","100.4°F","98.6°F","101.2°F"],tag:"Patient Care",exp:"Normal adult body temperature is approximately 98.6°F (37°C). Fever is generally defined as 100.4°F (38°C) or higher."},
+  {q:"A subcutaneous injection is given:",a:0,opts:["Into the fatty tissue just below the skin","Directly into a vein","Into muscle tissue","Into the spinal cord"],tag:"Clinical Skills",exp:"Subcutaneous (SQ) injections go into the fat layer just beneath the skin — used for insulin and some vaccines."},
+  {q:"Which is NOT a standard vital sign?",a:3,opts:["Temperature","Pulse","Blood pressure","Blood type"],tag:"Patient Care",exp:"Blood type is a laboratory result, not a vital sign. Standard vital signs include temperature, pulse, blood pressure, respiratory rate, and oxygen saturation."},
+  {q:"CCMAs often serve as:",a:1,opts:["The primary physician","The first and last point of contact for patients","The billing specialist only","The only clinical staff member"],tag:"Patient Care",exp:"CCMAs frequently serve as the first person a patient interacts with and the last — making them critical to the patient experience."},
+  {q:"PPE stands for:",a:0,opts:["Personal Protective Equipment","Patient Processing Entry","Professional Practice Evaluation","Primary Prevention Essentials"],tag:"Safety",exp:"PPE (Personal Protective Equipment) includes gloves, masks, gowns, and eye protection worn to protect healthcare workers and patients."},
+  {q:"Normal adult respiratory rate is:",a:3,opts:["5–10 breaths/min","20–30 breaths/min","30–40 breaths/min","12–20 breaths/min"],tag:"Patient Care",exp:"Normal adult respiratory rate is 12–20 breaths per minute. A rate of 30+ may indicate respiratory distress."},
+  {q:"Pulse oximetry measures:",a:2,opts:["Blood pressure","Respiratory rate","Blood oxygen saturation","Body temperature"],tag:"Clinical Skills",exp:"Pulse oximetry uses a light sensor to measure the percentage of hemoglobin carrying oxygen in the blood."},
+  {q:"Patient health information is protected under:",a:1,opts:["OSHA","HIPAA","NCCER","NHA"],tag:"Compliance",exp:"HIPAA (Health Insurance Portability and Accountability Act) governs the privacy and security of patient health information."},
+  {q:"The medical term 'dyspnea' means:",a:3,opts:["Chest pain","Rapid heart rate","High blood pressure","Difficulty breathing"],tag:"Medical Terminology",exp:"Dyspnea is the medical term for difficulty breathing or shortness of breath — a symptom of many conditions."},
+  {q:"Triage means:",a:2,opts:["Filing patient records","Scheduling follow-up appointments","Sorting patients by urgency of care","Administering medications"],tag:"Patient Care",exp:"Triage prioritizes patients based on the severity of their condition to ensure the most critical cases are treated first."},
+  {q:"Normal adult blood pressure is approximately:",a:0,opts:["120/80 mmHg","160/100 mmHg","90/60 mmHg","140/90 mmHg"],tag:"Patient Care",exp:"120/80 mmHg is considered normal blood pressure. Readings above 130/80 are classified as hypertension."},
+  {q:"The prefix 'brady-' means:",a:3,opts:["High","Pain","Fast","Slow"],tag:"Medical Terminology",exp:"The prefix 'brady-' means slow — bradycardia is a slow heart rate; bradypnea is abnormally slow breathing."},
+  {q:"Infection control in clinical settings requires:",a:1,opts:["Skipping hand washing if gloves are worn","Proper hand hygiene and correct PPE use","Using the same needle for multiple patients","Leaving wounds uncovered"],tag:"Safety",exp:"Infection control requires hand hygiene, proper PPE, safe needle use, and wound care. Gloves do not replace hand washing."},
+  {q:"A CCMA assisting with a procedure should:",a:0,opts:["Follow provider instructions and maintain sterile technique","Perform the procedure independently","Document without observing","Leave the room"],tag:"Clinical Skills",exp:"CCMAs assist providers during procedures by following instructions, maintaining sterile technique, and supporting the patient."},
+  {q:"The suffix '-itis' in medical terminology means:",a:2,opts:["Removal of","Disease of","Inflammation of","Study of"],tag:"Medical Terminology",exp:"The suffix '-itis' means inflammation. Appendicitis = inflammation of the appendix; arthritis = inflammation of joints."}
+]},
+{id:'pharma',name:'Pharmacy Tech',full:'Pharmacy Technician Program',icon:'💊',
+ desc:'PharmaSeer · Medications · Pharmacology · Dispensing',tags:['Pharmacology','Calculations','Safety'],
+ questions:[
+  {q:"Pharmacology is the study of:",a:1,opts:["Patient scheduling","How drugs affect the body","Hospital administration","Medical billing"],tag:"Fundamentals",exp:"Pharmacology is the science of drug action — studying how medications interact with biological systems, their effects, uses, and risks."},
+  {q:"A unit dose system packages medications:",a:0,opts:["In individual doses per patient per administration","In bulk containers for multiple patients","In weekly batches","Without labeling requirements"],tag:"Dispensing",exp:"Unit dose packaging provides a single dose for one patient at one time, reducing errors, waste, and contamination risk."},
+  {q:"PharmaSeer Math training focuses on:",a:2,opts:["Patient communication","Legal documentation","Essential pharmacy calculations","EHR navigation"],tag:"Calculations",exp:"PharmaSeer Math develops the calculation skills needed to safely prepare and dispense medications — including dosing, conversions, and concentrations."},
+  {q:"The route of administration 'PO' means:",a:3,opts:["By injection","Through the skin","Under the tongue","By mouth (orally)"],tag:"Drug Terminology",exp:"PO comes from the Latin 'per os' meaning 'by mouth.' It is the most common route of medication administration."},
+  {q:"The 'five rights' of medication administration include:",a:0,opts:["Right patient, drug, dose, route, time","Right insurance, billing, doctor, pharmacy, label","Right cost, color, size, taste, smell","Right schedule, building, staff, budget, hour"],tag:"Safety",exp:"The Five Rights are a safety checklist: right patient, right drug, right dose, right route, and right time — used to prevent medication errors."},
+  {q:"DAW on a prescription stands for:",a:1,opts:["Dispense After Warning","Dispense As Written — no generic substitution","Daily Administration Warning","Drug Authorization Waiver"],tag:"Drug Terminology",exp:"DAW (Dispense As Written) instructs the pharmacy to dispense the exact brand name drug as written with no generic substitution."},
+  {q:"Which medication typically requires refrigeration?",a:0,opts:["Insulin","Aspirin","Acetaminophen","Ibuprofen"],tag:"Safety",exp:"Insulin requires refrigeration (36–46°F / 2–8°C) to maintain potency. Improper storage can render insulin ineffective."},
+  {q:"The liver is primarily responsible for:",a:2,opts:["Excreting all drugs through urine","Absorbing drugs from the digestive tract","Drug metabolism","Producing red blood cells"],tag:"Anatomy",exp:"The liver is the primary organ responsible for drug metabolism — breaking down medications into metabolites that can be excreted."},
+  {q:"Compounding in pharmacy means:",a:3,opts:["Counting tablet inventory","Filing insurance claims","Verifying prescriptions","Preparing customized medications for individual patients"],tag:"Dispensing",exp:"Compounding is preparing customized medications — mixing, combining, or altering drugs to meet a specific patient's need."},
+  {q:"An NDC number on a drug label identifies:",a:1,opts:["The prescribing physician","The manufacturer, product, and package size","The patient's insurance group","The dispensing pharmacist"],tag:"Drug Terminology",exp:"The NDC (National Drug Code) is a unique identifier on every drug label identifying the manufacturer, product, and package size."},
+  {q:"Drug-drug interactions occur when:",a:0,opts:["Two medications affect each other's action in the body","A patient refuses medication","The pharmacy is out of stock","A prescription expires"],tag:"Pharmacology",exp:"Drug-drug interactions happen when two or more medications affect each other's absorption, metabolism, or effect — potentially causing harm."},
+  {q:"Sig codes on a prescription are:",a:2,opts:["Patient identification codes","Insurance billing codes","Directions for how to take the medication","Drug lot numbers"],tag:"Drug Terminology",exp:"Sig codes are abbreviated directions on a prescription telling the pharmacy how to label the medication (e.g., '1 tab PO QID')."},
+  {q:"HIPAA applies to pharmacy technicians because:",a:3,opts:["They handle billing only","It is optional for pharmacies","It applies only to physicians","Patient medication information is protected health information"],tag:"Compliance",exp:"HIPAA protects all patient health information, including prescriptions and medication histories. Pharmacy staff must maintain strict confidentiality of PHI."},
+  {q:"Aseptic technique in pharmacy means:",a:1,opts:["Using expired medications safely","Preventing contamination when preparing sterile products","Labeling all bottles correctly","Counting tablets accurately"],tag:"Safety",exp:"Aseptic technique is a set of practices used when preparing sterile medications to eliminate microbial contamination and protect patients."},
+  {q:"A formulary is:",a:2,opts:["A type of prescription pad","A drug interaction database","An approved list of medications covered by an insurance plan","A sterile compounding log"],tag:"Fundamentals",exp:"A formulary is an approved list of medications that an insurance plan or health system covers, used to guide drug selection."},
+  {q:"Reconstituting a medication means:",a:3,opts:["Returning it to the manufacturer","Disposing of it safely","Splitting tablets into doses","Mixing a powder with a liquid to prepare a solution"],tag:"Dispensing",exp:"Reconstitution is the process of adding a specific amount of sterile diluent (water or saline) to a powdered medication to create a solution."},
+  {q:"The half-life of a drug is:",a:2,opts:["How long it takes to manufacture","The time from prescription to dispensing","The time for drug concentration in the body to decrease by half","The shelf life of the medication"],tag:"Pharmacology",exp:"Half-life is the time required for the concentration of a drug in the body to decrease by 50%. It determines dosing frequency."},
+  {q:"Weight-based pediatric dosing is calculated by:",a:3,opts:["Adding 10mg per year of age","Dividing adult dose by 2","Using standard adult dose","Multiplying mg/kg dose by the patient's weight in kg"],tag:"Calculations",exp:"Weight-based dosing multiplies the prescribed mg/kg dose by the patient's weight in kilograms to find the correct individualized dose."},
+  {q:"A prior authorization (PA) is required when:",a:1,opts:["A patient wants an early refill","An insurance plan requires approval before covering a specific drug","A pharmacist recommends a generic","A controlled substance is dispensed"],tag:"Fundamentals",exp:"Prior authorization is an insurance requirement for approval before certain high-cost or non-formulary drugs are covered."},
+  {q:"Which is a common side effect category to monitor for all medications?",a:0,opts:["Allergic reactions","Weight gain only","Hair color changes","Improved vision"],tag:"Safety",exp:"Allergic reactions range from mild rash to life-threatening anaphylaxis. Pharmacy techs must flag allergy histories and watch for drug-allergy conflicts."},
+  {q:"Infection control in pharmacy settings is important because:",a:1,opts:["Pharmacists diagnose infections","Sterile medications must not be contaminated","Techs draw blood","Techs perform surgeries"],tag:"Safety",exp:"Pharmacy techs handle sterile compounded medications and IV preparations. Strict aseptic technique prevents life-threatening contamination."},
+  {q:"Which controlled substance schedule has the highest abuse potential?",a:2,opts:["Schedule V","Schedule IV","Schedule II","Schedule III"],tag:"Pharmacology",exp:"Schedule II drugs (e.g., opioids like oxycodone, stimulants like Adderall) have the highest recognized abuse potential among prescribed medications."},
+  {q:"Pharmacy tech duties typically include:",a:3,opts:["Diagnosing patient conditions","Prescribing medications","Counseling patients on drug therapy","Counting, measuring, and preparing medications under pharmacist supervision"],tag:"Fundamentals",exp:"Pharmacy technicians work under pharmacist supervision to fill prescriptions, prepare medications, and manage inventory — they do not diagnose or counsel."},
+  {q:"A medication error should be:",a:0,opts:["Reported immediately and documented per facility protocol","Kept confidential between staff","Addressed only if the patient notices","Documented only if harm occurred"],tag:"Safety",exp:"All medication errors — including near misses — must be reported immediately and documented. This drives system improvements that prevent future errors."},
+  {q:"Enteral medication administration means:",a:2,opts:["Through the skin (transdermal)","By injection","Through the GI tract (oral, sublingual, rectal)","Via inhalation"],tag:"Drug Terminology",exp:"Enteral administration routes use the gastrointestinal tract — oral, sublingual (under the tongue), or rectal. Parenteral routes bypass the GI tract."}
+]},
+{id:'nccer',name:'NCCER Core',full:'NCCER Core — Introduction to Basic Construction',icon:'🏗️',
+ desc:'80 hours · Safety · Tools · Blueprint Reading · Rigging',tags:['Safety','Tools','Math','Blueprints'],
+ questions:[
+  {q:"OSHA stands for:",a:0,opts:["Occupational Safety and Health Administration","Operations Safety and Hazard Assessment","Organized Standards for Health Assurance","On-Site Health and Safety Agency"],tag:"Safety",exp:"OSHA (Occupational Safety and Health Administration) is the federal agency that enforces workplace safety regulations and standards."},
+  {q:"PPE in construction includes:",a:2,opts:["Project Planning Equipment","Personal Permit Evaluation","Hard hats, gloves, safety glasses, and steel-toed boots","Pre-Project Engineering tools"],tag:"Safety",exp:"Personal Protective Equipment (PPE) in construction includes hard hats, high-vis vests, safety glasses, gloves, steel-toed boots, and hearing protection."},
+  {q:"Blueprint reading in construction involves:",a:1,opts:["Reading legal contracts","Understanding technical drawings and specifications","Writing safety reports","Calculating payroll"],tag:"Blueprints",exp:"Blueprints are technical drawings that show dimensions, materials, layout, and specifications — essential for executing construction projects correctly."},
+  {q:"Basic rigging refers to:",a:3,opts:["Installing electrical systems","Mixing concrete","Reading blueprints","Safe lifting and hoisting of materials using equipment"],tag:"Rigging",exp:"Rigging is the use of ropes, cables, slings, hoists, and cranes to safely lift, move, and position heavy materials and equipment on a job site."},
+  {q:"Construction math is used to:",a:0,opts:["Calculate measurements, conversions, and material quantities","Calculate employee salaries","Write contracts","Evaluate performance"],tag:"Math",exp:"Construction math involves practical calculations: measuring materials, unit conversions, area/volume calculations, and estimating quantities needed for a project."},
+  {q:"A hazard is best defined as:",a:2,opts:["An unsafe worker","A missing tool","A condition or action that could cause injury or illness","An incomplete project"],tag:"Safety",exp:"A hazard is any condition, substance, or behavior that has the potential to cause harm. Hazard recognition is a core safety competency."},
+  {q:"A level is used on a construction site to:",a:3,opts:["Measure distance","Cut materials","Tighten bolts","Ensure surfaces are horizontally or vertically true"],tag:"Tools",exp:"A level uses a bubble in fluid to indicate when a surface is perfectly horizontal (level) or vertical (plumb) — critical for accurate construction."},
+  {q:"The scale on a blueprint means:",a:0,opts:["Measurements on paper represent proportionally larger real dimensions","The blueprint shows actual size","Numbers indicate costs","Letters indicate materials"],tag:"Blueprints",exp:"Blueprint scale (e.g., 1/4\" = 1') means every quarter inch on paper equals one foot in real life."},
+  {q:"Lockout/Tagout (LOTO) procedures are used to:",a:1,opts:["Label tools","Prevent accidental energization of equipment during maintenance","Color-code materials","Document completed work"],tag:"Safety",exp:"LOTO ensures equipment is properly shut off and cannot be re-energized while maintenance is performed, preventing serious injury."},
+  {q:"The NCCER Core course is a prerequisite for:",a:3,opts:["All college degree programs","The OSHA 30-hour card","All customer service certifications","All NCCER specialty craft training programs"],tag:"Career Readiness",exp:"The NCCER Core must be completed before enrolling in any NCCER specialty program (electrical, plumbing, welding, HVAC, etc.)."},
+  {q:"What does 'plumb' mean in construction?",a:1,opts:["Perfectly horizontal","Perfectly vertical","At a 45-degree angle","Flush with the surface"],tag:"Blueprints",exp:"Plumb means perfectly vertical — straight up and down. A level or plumb bob is used to ensure walls, posts, and columns are truly vertical."},
+  {q:"A tape measure reading of 3' 6\" means:",a:2,opts:["3 meters, 6 centimeters","3.6 feet","3 feet and 6 inches","36 feet"],tag:"Math",exp:"3' 6\" means 3 feet and 6 inches. Since there are 12 inches in a foot, this equals 3.5 feet or 42 inches total."},
+  {q:"Fall protection is required by OSHA in construction at heights above:",a:3,opts:["1 foot","4 feet","3 feet","6 feet"],tag:"Safety",exp:"OSHA requires fall protection in construction for workers at heights of 6 feet or more — including guardrails, safety nets, and personal fall arrest systems."},
+  {q:"Employability skills in NCCER Core include:",a:0,opts:["Workplace communication, teamwork, and career readiness","Welding and pipefitting","Electrical wiring","Roofing installation"],tag:"Career Readiness",exp:"The NCCER Core covers professional skills like workplace communication, team dynamics, conflict resolution, and career planning alongside technical skills."},
+  {q:"A Material Safety Data Sheet (SDS) provides:",a:2,opts:["Blueprints for a project","Employee schedules","Hazard and safety information for a chemical or substance","Cost estimates"],tag:"Safety",exp:"An SDS (Safety Data Sheet) describes a hazardous material's properties, health risks, safe handling procedures, and emergency response — required by OSHA."},
+  {q:"'OC' on a blueprint means:",a:0,opts:["On Center — measured from center to center of repeating elements","On Completion","Open Circuit","Outside Clearance"],tag:"Blueprints",exp:"OC (On Center) is a measurement from the center of one structural element to the center of the next — commonly used for stud spacing (e.g., '16\" OC')."},
+  {q:"Rigging equipment must be inspected:",a:3,opts:["Once a year","Only when it looks worn","After every 100 lifts","Before each use"],tag:"Rigging",exp:"All rigging equipment — slings, hooks, shackles, and chains — must be visually inspected before each use for signs of wear or damage."},
+  {q:"A Class C fire extinguisher is used on:",a:1,opts:["Wood and paper fires","Electrical fires","Grease fires","Chemical fires"],tag:"Safety",exp:"Class C extinguishers use CO2 or dry chemical agents that are non-conductive and safe for electrical fires. Water extinguishers should NEVER be used on live electrical equipment."},
+  {q:"Safe material handling includes:",a:0,opts:["Using proper lifting techniques to avoid injury","Moving materials as fast as possible","Ignoring weight limits","Stacking materials without securing them"],tag:"Safety",exp:"Safe material handling protects workers from musculoskeletal injuries and prevents dropped or fallen materials from harming others."},
+  {q:"A bill of materials (BOM) is:",a:2,opts:["The contractor's invoice","The project budget","A comprehensive list of all materials needed for a project","A blueprint legend"],tag:"Blueprints",exp:"A Bill of Materials lists all materials, quantities, and specifications required to complete a construction project — used for ordering and cost estimation."},
+  {q:"Which hand tool is used to drive nails?",a:1,opts:["Chisel","Hammer","Level","Tape measure"],tag:"Tools",exp:"A hammer is the primary hand tool for driving nails. Claw hammers also have a forked end for pulling nails out of materials."},
+  {q:"A power tool differs from a hand tool because it:",a:3,opts:["Is more expensive","Is used outdoors only","Requires a license to use","Uses an electric or battery-powered motor"],tag:"Tools",exp:"Power tools use an electric or battery-powered motor to operate. They require proper training, correct PPE, and regular inspection before use."},
+  {q:"The purpose of a safety harness is to:",a:2,opts:["Hold tools on a worker's body","Mark a worker's location","Arrest a fall and prevent a worker from hitting the ground","Support heavy lifting"],tag:"Safety",exp:"A personal fall arrest system (harness, lanyard, anchor) stops a fall mid-air, limiting force on the worker's body and preventing them from reaching the ground."},
+  {q:"Hand-arm vibration syndrome (HAVS) can result from:",a:1,opts:["Wearing gloves too often","Prolonged use of vibrating power tools","Working in cold temperatures only","Lifting heavy objects"],tag:"Safety",exp:"HAVS is caused by repeated exposure to vibrating tools (grinders, jackhammers). It damages blood vessels and nerves in the hands and can be disabling."},
+  {q:"A floor plan in a blueprint shows:",a:0,opts:["A bird's-eye view of a building's layout at a given level","The side profile of a building","The foundation depth","The electrical wiring diagram"],tag:"Blueprints",exp:"A floor plan is a top-down view showing the layout of rooms, walls, doors, windows, and dimensions at a specific level of the building."}
+]},
+{id:'welding',name:'Welding',full:'Welding Certification Program',icon:'🔧',
+ desc:'In-person certification · Safety · Processes · Technique',tags:['Safety','Processes','Technique'],
+ questions:[
+  {q:"A welding helmet primarily protects against:",a:1,opts:["Noise exposure","UV/IR light, sparks, and heat to the face and eyes","Chemical splash only","Cold temperatures"],tag:"Safety",exp:"A welding helmet protects the welder's face and eyes from the intense UV/IR radiation, sparks, and spatter produced during the welding arc."},
+  {q:"MIG stands for:",a:0,opts:["Metal Inert Gas","Molten Iron Gauge","Modular Integrated Grinding","Manual Iron Grip"],tag:"Processes",exp:"MIG (Metal Inert Gas) welding feeds a continuous wire electrode through a gun while shielding gas protects the weld pool from atmospheric contamination."},
+  {q:"TIG welding uses which type of electrode?",a:2,opts:["Consumable wire electrode","Flux-coated stick electrode","Non-consumable tungsten electrode","Carbon rod electrode"],tag:"Processes",exp:"TIG welding uses a non-consumable tungsten electrode to produce the arc. Filler metal is added separately by hand when needed."},
+  {q:"Why is ventilation critical in a welding area?",a:3,opts:["To cool metal faster","To reduce noise levels","To maintain humidity","To remove toxic fumes and prevent inhalation hazards"],tag:"Safety",exp:"Welding produces fumes containing metal oxides, ozone, and other toxic compounds. Proper ventilation or an approved respirator is required."},
+  {q:"Slag in welding is:",a:1,opts:["The base metal plate","Solidified flux residue over a weld bead","The shielding gas","The electrode coating"],tag:"Technique",exp:"Slag is the hardened layer of flux residue covering a completed weld bead. It must be chipped and brushed away before inspecting or adding another pass."},
+  {q:"A weld bead refers to:",a:2,opts:["A protective glove","A shielding gas nozzle","The line of deposited fused metal left along the joint","The electrode coating"],tag:"Technique",exp:"A weld bead is the continuous ridge of deposited metal fused to the base material as the welder moves the torch or electrode along the joint."},
+  {q:"Oxy-fuel welding produces heat using:",a:3,opts:["An electric arc","A laser","Wire feed","A flame from burning oxygen and fuel gas (acetylene)"],tag:"Processes",exp:"Oxy-fuel welding burns a mixture of oxygen and a fuel gas (typically acetylene) through a torch to produce a high-temperature flame for melting metal."},
+  {q:"Shielding gas in MIG welding protects the weld by:",a:1,opts:["Cooling the weld faster","Preventing oxygen and nitrogen from contaminating the molten pool","Adding filler material","Increasing electrical conductivity"],tag:"Processes",exp:"Shielding gas (argon, CO2, or a mix) creates a protective envelope around the arc and molten weld pool, preventing oxidation and porosity."},
+  {q:"Leather welding gloves protect against:",a:0,opts:["Heat, sparks, UV radiation, and spatter","Chemical exposure only","Sharp edges only","Cold temperatures only"],tag:"Safety",exp:"Leather welding gloves provide protection from the intense heat, molten spatter, UV/IR radiation, and sharp metal edges encountered during welding."},
+  {q:"Stick welding is also known as:",a:3,opts:["MIG welding","TIG welding","Oxy-fuel welding","SMAW (Shielded Metal Arc Welding)"],tag:"Processes",exp:"Stick welding, or SMAW (Shielded Metal Arc Welding), uses a flux-coated consumable electrode. The flux coating creates a gas shield and slag layer."},
+  {q:"Porosity in a weld indicates:",a:1,opts:["A strong, clean weld","Gas pockets trapped in the weld metal","Excessive heat input","Proper shielding"],tag:"Technique",exp:"Porosity refers to gas pockets or holes in the weld metal, often caused by contamination, moisture, or insufficient shielding. It weakens the weld."},
+  {q:"Flux-core arc welding (FCAW) is useful for outdoor welding because:",a:2,opts:["It uses no electricity","It welds faster indoors","The flux-filled wire can operate without external shielding gas","It requires no PPE"],tag:"Processes",exp:"Self-shielded FCAW uses a tubular wire with flux inside — it doesn't need external shielding gas, making it ideal for outdoor/field welding in wind."},
+  {q:"Undercut in a weld is a defect where:",a:3,opts:["The bead is too wide","The slag is not removed","The weld is too hot","A groove is melted into the base metal along the weld toe, reducing strength"],tag:"Technique",exp:"Undercut is a groove or notch melted into the base metal at the weld toe. It reduces the effective cross-section and creates a stress concentration point."},
+  {q:"Welding on galvanized steel without precaution is dangerous because:",a:0,opts:["The zinc coating produces toxic zinc oxide fumes when heated","It creates weak welds","It damages the electrode","It wastes shielding gas"],tag:"Safety",exp:"Galvanized steel is coated with zinc. Welding on it releases zinc oxide fumes that can cause metal fume fever — requiring respiratory protection and ventilation."},
+  {q:"A tack weld is used to:",a:2,opts:["Complete the final weld pass","Test weld quality","Temporarily hold pieces in correct position before final welding","Clean the joint"],tag:"Technique",exp:"Tack welds are small, temporary welds placed at intervals to hold joint pieces in proper alignment and prevent distortion during the main welding process."},
+  {q:"Which welding position is generally most challenging?",a:1,opts:["Flat (1G/1F)","Overhead (4G/4F)","Horizontal (2G/2F)","Vertical (3G/3F)"],tag:"Technique",exp:"Overhead welding (4G/4F) is the most difficult — the welder works against gravity with the joint above them, requiring precise control to prevent molten metal from falling."},
+  {q:"The ground clamp in welding is used to:",a:3,opts:["Hold the workpiece in position","Measure weld quality","Store extra wire","Complete the electrical circuit by attaching to the workpiece or table"],tag:"Safety",exp:"The ground clamp completes the welding circuit by connecting to the workpiece or table, allowing current to flow and preventing electric shock."},
+  {q:"Preheating metal before welding helps to:",a:2,opts:["Make the metal harder to melt","Cause more spatter","Reduce thermal shock, cracking, and distortion","Increase porosity"],tag:"Technique",exp:"Preheating raises the base metal temperature before welding, slowing the cooling rate and reducing the risk of hydrogen cracking, distortion, and hardening."},
+  {q:"WPS stands for:",a:0,opts:["Welding Procedure Specification","Wire Position Setting","Work Preparation Stage","Weld Pool Size"],tag:"Certification",exp:"WPS (Welding Procedure Specification) is a formal document specifying the parameters for producing a specific qualified weld."},
+  {q:"Arc flash can cause:",a:1,opts:["Better weld quality","Severe eye damage (arc eye) and skin burns from UV radiation","No harm if brief","Better penetration"],tag:"Safety",exp:"Arc flash (welder's flash) is caused by unprotected exposure to welding arc UV radiation. It causes painful corneal burns similar to a severe sunburn on the eyes."},
+  {q:"Proper fit-up before welding means:",a:0,opts:["Aligning and securing joint pieces correctly before welding","Trying on safety gear","Testing gas connections","Measuring wire feed speed"],tag:"Technique",exp:"Fit-up is the preparation of joint pieces — aligning them correctly, tacking them in place, ensuring proper gap and alignment before the main weld passes."},
+  {q:"Spatter in welding refers to:",a:3,opts:["A type of shielding gas","A defect called undercutting","Metal thicker than 1 inch","Small droplets of molten metal expelled from the arc during welding"],tag:"Technique",exp:"Weld spatter is small globules of molten metal expelled from the arc during welding. It can be reduced by proper settings and technique."},
+  {q:"A wire brush after welding is used to:",a:2,opts:["Apply shielding gas","Measure weld bead width","Clean slag and spatter from the weld surface","Add filler metal"],tag:"Technique",exp:"A wire brush removes slag, spatter, and oxide scale from the weld surface, allowing inspection and preparing the area for additional passes or finishing."},
+  {q:"Which gas is most commonly used as shielding gas in MIG welding?",a:1,opts:["Oxygen","Argon or CO2 mix","Hydrogen","Nitrogen"],tag:"Processes",exp:"MIG welding typically uses argon, CO2, or a mix of both (75% Ar/25% CO2 is common) as shielding gas to protect the weld pool from contamination."},
+  {q:"Before beginning any weld, the work area should be inspected for:",a:0,opts:["Flammable materials, gas leaks, and safety hazards","Available parking","Background noise levels","Time of day"],tag:"Safety",exp:"Pre-weld area inspection identifies fire risks (flammable materials, gas leaks), ensures adequate ventilation, and confirms proper PPE is available."}
+]},
+{id:'bls',name:'BLS',full:'Basic Life Support (AHA)',icon:'❤️',
+ desc:'AHA Certified · Healthcare Providers · CPR · AED · Team Dynamics',tags:['CPR','AED','Airway','Team'],
+ questions:[
+  {q:"BLS stands for:",a:0,opts:["Basic Life Support","Body Linked Support","Breathing and Lung Stabilization","Basic Laboratory Standards"],tag:"Fundamentals",exp:"BLS (Basic Life Support) is an AHA certification for healthcare providers covering high-quality CPR, AED use, airway management, and resuscitation team dynamics."},
+  {q:"The recommended adult CPR compression rate is:",a:2,opts:["60–80 per minute","80–100 per minute","100–120 per minute","130–150 per minute"],tag:"CPR",exp:"The AHA recommends 100–120 compressions per minute. Too slow is ineffective; too fast reduces chest recoil and cardiac output."},
+  {q:"Adult chest compressions should be at least:",a:1,opts:["1 inch deep","2 inches deep","3 inches deep","4 inches deep"],tag:"CPR",exp:"Adult compressions must be at least 2 inches (5 cm) deep. Adequate depth is necessary to generate enough blood flow during cardiac arrest."},
+  {q:"After each compression, the chest should:",a:3,opts:["Be held down for one second","Be compressed again immediately","Be struck firmly","Fully recoil before the next compression"],tag:"CPR",exp:"Full chest recoil allows the heart to refill with blood. Leaning on the chest between compressions reduces venous return and cardiac output."},
+  {q:"The standard adult CPR ratio is:",a:0,opts:["30 compressions : 2 breaths","15 compressions : 2 breaths","5 compressions : 1 breath","50 compressions : 2 breaths"],tag:"CPR",exp:"The 30:2 ratio (30 compressions followed by 2 rescue breaths) is standard for adult CPR in most BLS scenarios."},
+  {q:"AED stands for:",a:2,opts:["Automated Emergency Defibrillation","Assisted Electrical Device","Automated External Defibrillator","Advanced Emergency Dispatch"],tag:"AED",exp:"An AED (Automated External Defibrillator) analyzes heart rhythm and delivers an electrical shock to restore normal rhythm in ventricular fibrillation or pulseless VT."},
+  {q:"Before delivering an AED shock, you must:",a:1,opts:["Perform 5 more compressions","Ensure no one is touching the patient","Check for a pulse","Remove the electrode pads"],tag:"AED",exp:"Before delivering an AED shock, ensure all rescuers are clear of the patient. The 'clear' call must be visual and verbal to prevent accidental shock to rescuers."},
+  {q:"High-quality CPR requires:",a:3,opts:["Only rescue breaths","Slow deep compressions only","Compressions only — no breaths","Correct rate, depth, full recoil, minimal interruptions, and avoiding excessive ventilation"],tag:"CPR",exp:"High-quality CPR: rate 100–120/min, depth at least 2 inches, full chest recoil, pauses under 10 seconds, and avoiding excessive ventilation."},
+  {q:"In a 2-rescuer BLS scenario, rescuers should switch the compressor role:",a:2,opts:["Every 5 minutes","Every 10 cycles","Every 2 minutes (5 cycles of 30:2)","Only when one is fatigued"],tag:"Team",exp:"Rescuers should rotate the compressor role every 2 minutes to prevent fatigue, which causes compressions to become shallow and slow."},
+  {q:"Infant CPR compressions use:",a:1,opts:["Heel of one hand","2 fingers or 2-thumb encircling technique","Full hand","Palm of dominant hand"],tag:"CPR",exp:"For infants, use 2 fingers (single rescuer) or the 2-thumb encircling technique (2 rescuers) to achieve appropriate depth without causing injury."},
+  {q:"Bag-mask ventilation is used to:",a:3,opts:["Monitor vital signs","Perform chest compressions hands-free","Administer IV medications","Deliver controlled rescue breaths with reliable volume and seal"],tag:"Airway",exp:"A BVM (bag-mask) device allows a rescuer to deliver positive-pressure rescue breaths with a reliable seal and consistent volume, especially during in-hospital resuscitation."},
+  {q:"Ventricular fibrillation (VF) is:",a:2,opts:["A normal fast heart rate","Slow but regular heart rhythm","Chaotic electrical activity preventing effective heart pumping","Complete absence of heart activity"],tag:"AED",exp:"VF is a life-threatening arrhythmia where disorganized electrical signals cause the heart to quiver rather than pump blood. It is the most common shockable rhythm."},
+  {q:"'Closed-loop communication' in BLS means:",a:1,opts:["Only the team leader speaks","The receiver confirms the message back to the sender","Using hand signals only","Communicating only after the resuscitation"],tag:"Team",exp:"Closed-loop communication: the sender gives a clear order, the receiver acknowledges it by name and repeats it back, and the sender confirms — ensuring accuracy."},
+  {q:"If you cannot feel a pulse within 10 seconds, you should:",a:0,opts:["Begin CPR immediately","Wait for certainty","Give 5 rescue breaths and wait","Call for help and leave"],tag:"CPR",exp:"If you cannot definitively feel a pulse within 10 seconds, begin CPR. The risk of performing compressions on someone with a pulse is far lower than not acting on true cardiac arrest."},
+  {q:"PEA (Pulseless Electrical Activity) means:",a:3,opts:["The AED detected a shockable rhythm","The patient has a normal pulse","There is no electrical activity at all","Organized electrical activity exists on the monitor but no detectable pulse"],tag:"AED",exp:"PEA is when the heart has organized electrical activity visible on monitor but the heart muscle is not generating enough force to produce a detectable pulse. AED advises 'no shock.'"},
+  {q:"ROSC stands for:",a:1,opts:["Rate of Spontaneous Contractions","Return of Spontaneous Circulation","Rhythm of Standard Cardiac","Rate of Sustained Compressions"],tag:"CPR",exp:"ROSC (Return of Spontaneous Circulation) means the heart has resumed effective pumping — signs include a detectable pulse, blood pressure, and spontaneous breathing."},
+  {q:"Rescue breaths should be given:",a:2,opts:["As fast as possible","Only for children","Over 1 second with enough volume to cause visible chest rise","With maximum volume for best effect"],tag:"Airway",exp:"Each rescue breath should be delivered over 1 second with just enough volume to produce visible chest rise. Excessive ventilation causes gastric inflation and reduces cardiac output."},
+  {q:"The chain of survival begins with:",a:0,opts:["Early recognition and activation of emergency response","Defibrillation","Advanced care","Medication administration"],tag:"Fundamentals",exp:"The AHA Chain of Survival starts with early recognition of cardiac arrest and immediate activation of emergency services — every link improves survival."},
+  {q:"With an advanced airway in place, ventilation is given at:",a:3,opts:["30:2 must continue","One breath every 2 seconds","One breath every 10 seconds","One breath every 6 seconds (10/min) with continuous compressions"],tag:"Airway",exp:"Once an advanced airway is placed, compressions continue at 100–120/min while ventilation is given at 1 breath every 6 seconds (10 breaths/min)."},
+  {q:"Opioid overdose typically presents with:",a:1,opts:["High blood pressure and agitation","Slow/absent breathing, pinpoint pupils, and unresponsiveness","Rapid, deep breathing and seizures","Fever and chest pain"],tag:"Fundamentals",exp:"Opioid overdose classically presents as the triad: respiratory depression (slow or absent breathing), miosis (pinpoint pupils), and depressed consciousness. Naloxone and rescue breathing are priorities."},
+  {q:"For drowning victims, BLS modification includes:",a:0,opts:["5 rescue breaths before compressions","Using the AED immediately","Skipping rescue breaths entirely","No modifications needed"],tag:"CPR",exp:"For drowning, the AHA recommends 5 initial rescue breaths before compressions because drowning cardiac arrest is respiratory in origin."},
+  {q:"Infant compression depth should be:",a:2,opts:["1 inch","3 inches","About 1.5 inches or 1/3 the depth of the chest","Same as adults"],tag:"CPR",exp:"Infant compressions should be approximately 1.5 inches or at least one-third the anterior-posterior depth of the chest — adjusted for the infant's size."},
+  {q:"When is it appropriate to stop CPR?",a:3,opts:["After 5 minutes if no pulse","If the patient is unconscious","If the AED says no shock advised","When ROSC is achieved, a provider takes over, or you are exhausted with no help available"],tag:"CPR",exp:"CPR stops when: the patient achieves ROSC, a qualified provider assumes care, a physician declares death, or you are too exhausted to continue safely."},
+  {q:"Team dynamics in resuscitation include:",a:1,opts:["Keeping silent to avoid distraction","Clear role assignments, closed-loop communication, and mutual support","Having one person do everything","Assigning billing codes during the event"],tag:"Team",exp:"Effective resuscitation teams use clear role assignments (compressor, airway, team leader, IV/IO, medication), closed-loop communication, and support each other in real time."},
+  {q:"For a lone rescuer with an unresponsive child, the first action is:",a:0,opts:["About 2 minutes of CPR, then call 911","Call 911 before doing anything","Use the AED before compressions","Give 5 rescue breaths and wait"],tag:"CPR",exp:"For a lone rescuer with a child in arrest, provide approximately 2 minutes of CPR before leaving to call 911 — because pediatric arrest is often respiratory in origin."}
+]},
+{id:'heartsaver',name:'Heartsaver',full:'Heartsaver CPR/AED/First Aid (AHA)',icon:'🩹',
+ desc:'AHA Certified · General Public · Workplace Responders · First Aid',tags:['CPR','First Aid','AED','Emergencies'],
+ questions:[
+  {q:"Heartsaver certification is designed for:",a:1,opts:["Experienced surgeons","General public, teachers, caregivers, and workplace responders","Advanced cardiac nurses","Paramedics only"],tag:"Fundamentals",exp:"Heartsaver is an AHA program for people with no or limited medical training who want to learn to respond to cardiac and first aid emergencies."},
+  {q:"When you find an unresponsive adult, you should first:",a:0,opts:["Check responsiveness, call 911, and begin CPR if not breathing normally","Begin chest compressions immediately without checking anything","Give rescue breaths first","Apply the AED before doing anything else"],tag:"CPR",exp:"Check responsiveness, call 911 (or have someone call), check for breathing, then begin CPR if the person is unresponsive and not breathing normally."},
+  {q:"For a conscious choking adult, use:",a:2,opts:["Back blows only","Finger sweeps only","Abdominal thrusts (Heimlich maneuver)","Rescue breaths"],tag:"First Aid",exp:"Abdominal thrusts (Heimlich maneuver) apply upward pressure below the rib cage to dislodge objects from the airway of a conscious choking adult."},
+  {q:"To control severe bleeding, the first action is:",a:3,opts:["Apply a tourniquet immediately","Elevate the limb before anything","Remove visible objects","Apply firm, direct pressure with a clean cloth or bandage"],tag:"First Aid",exp:"Direct pressure is the first-line treatment for severe bleeding. Press firmly on the wound with a clean cloth. Do not remove — add more layers if it soaks through."},
+  {q:"For a minor (first-degree) burn, correct first aid is:",a:1,opts:["Apply butter or oil","Cool under running water for 10–20 minutes","Apply ice directly","Pop any blisters"],tag:"First Aid",exp:"Cool running water (not ice) for 10–20 minutes reduces heat in the tissue and relieves pain. Butter and oil trap heat and increase infection risk."},
+  {q:"Signs of anaphylaxis (severe allergic reaction) include:",a:0,opts:["Difficulty breathing, throat swelling, hives, and low blood pressure","Mild itching only","Nausea without other symptoms","Sneezing and runny nose only"],tag:"First Aid",exp:"Anaphylaxis is a life-threatening reaction causing airway swelling, hives, hypotension, and shock. It requires immediate epinephrine (EpiPen) and emergency services."},
+  {q:"An AED should NOT be used if:",a:2,opts:["The patient is outdoors","A trained professional is present","The patient is in or lying in standing water","The patient is an adult"],tag:"AED",exp:"Water conducts electricity. Move the patient to a dry surface and dry their chest before attaching AED pads to prevent shock hazard to rescuers."},
+  {q:"Infant choking relief uses:",a:3,opts:["Abdominal thrusts only","Finger sweeps only","Rescue breaths first","Alternating 5 back blows and 5 chest thrusts"],tag:"First Aid",exp:"For a conscious choking infant, deliver 5 firm back blows then 5 chest thrusts. Alternate until the object is cleared or the infant loses consciousness."},
+  {q:"First aid for a suspected broken bone includes:",a:1,opts:["Straighten the limb before splinting","Immobilize in the position found without straightening","Apply heat to reduce swelling","Have the patient try to move the limb"],tag:"First Aid",exp:"Never attempt to straighten a suspected fracture — it can increase injury and pain. Immobilize the limb as found, apply ice, and get emergency care."},
+  {q:"The FAST acronym for stroke signs stands for:",a:2,opts:["Fever, Aching, Swelling, Tachycardia","Fall, Assist, Stabilize, Transfer","Face drooping, Arm weakness, Speech difficulty, Time to call 911","Faint, Absent pulse, Shock, Triage"],tag:"Emergencies",exp:"FAST: Face drooping (ask them to smile), Arm weakness (raise both arms), Speech difficulty (slurred or strange), Time to call 911 immediately."},
+  {q:"For a conscious diabetic who appears confused:",a:3,opts:["Give insulin immediately","Lay them flat and wait","Give them water only","Give sugar (juice, candy, glucose tabs) if they can swallow safely"],tag:"First Aid",exp:"Conscious diabetics with low blood sugar need fast-acting sugar immediately. Give 15g of glucose (4oz juice, 3–4 glucose tablets) and recheck in 15 minutes."},
+  {q:"During a seizure, you should:",a:1,opts:["Restrain them to prevent injury","Clear the area, protect the head, never put anything in the mouth, and time the seizure","Put a spoon or wallet in their mouth","Give them water during the seizure"],tag:"Emergencies",exp:"During a seizure: clear hard objects, place something soft under the head, turn them on their side after it ends, never restrain or put anything in their mouth, and call 911 if it lasts over 5 minutes."},
+  {q:"Correct use of an EpiPen:",a:0,opts:["Remove safety cap, press firmly against outer thigh, hold for 10 seconds","Inject into a vein","Press against the upper arm only","Use only if the patient is unconscious"],tag:"First Aid",exp:"EpiPen: remove blue safety cap, press orange tip firmly against outer thigh (through clothing is fine), hold 10 seconds, massage site, and call 911 even if symptoms improve."},
+  {q:"Rescue breathing for an adult who has a pulse but is not breathing should be:",a:2,opts:["30 times per minute","5 times then stop","Once every 5–6 seconds (about 10–12 breaths per minute)","Only with a bag-mask device"],tag:"CPR",exp:"If a patient has a pulse but is not breathing, give 1 rescue breath every 5–6 seconds (10–12/min). Reassess the pulse every 2 minutes."},
+  {q:"The universal sign for choking is:",a:3,opts:["Waving hands rapidly","Pointing at the throat with one finger","Crossing both arms over the chest","Clutching the throat with both hands"],tag:"First Aid",exp:"The universal choking sign is both hands clutching the throat — signaling the inability to speak, cough, or breathe. Cue to act immediately."},
+  {q:"After an AED shock, you should:",a:1,opts:["Wait to see if they respond before resuming CPR","Immediately resume CPR starting with compressions","Check for a pulse for 30 seconds","Turn off the AED"],tag:"AED",exp:"After any AED shock, immediately resume CPR starting with compressions. The AED will re-analyze after 2 minutes. Do not wait to confirm ROSC before restarting compressions."},
+  {q:"Heat exhaustion symptoms include:",a:0,opts:["Heavy sweating, cool/pale/moist skin, weakness, and nausea","Dry hot skin, confusion, and very high temperature","Shivering and slow pulse","Chest pain and shortness of breath"],tag:"First Aid",exp:"Heat exhaustion: heavy sweating, cool clammy skin, weakness, nausea. Move to a cool area, loosen clothing, apply cool wet cloths, hydrate if conscious."},
+  {q:"Hypothermia occurs when body temperature drops below:",a:2,opts:["96°F","97°F","95°F (35°C)","98°F"],tag:"First Aid",exp:"Hypothermia is a dangerous drop in core body temperature below 95°F (35°C). Handle the victim gently, remove wet clothing, and warm gradually."},
+  {q:"For a suspected spinal injury, you should:",a:3,opts:["Help them up and walk to a safe area","Have them turn their head to assess range of motion","Ask them to bend forward","Minimize movement and stabilize the head and neck in the position found"],tag:"First Aid",exp:"Any suspected spinal injury requires inline stabilization — hold the head in the position found, minimize movement, and wait for EMS. Moving incorrectly can cause permanent paralysis."},
+  {q:"Calling 911 and staying on the line is important because:",a:1,opts:["It is required by law","The dispatcher can guide you through CPR and confirm help is coming","It is only helpful after the emergency is over","It prevents bystanders from helping"],tag:"Emergencies",exp:"911 dispatchers are trained to guide callers through CPR and first aid in real time, and staying on the line ensures responders have the most current information."},
+  {q:"A second-degree burn is characterized by:",a:0,opts:["Blisters, red/wet skin, and significant pain","Charred, leathery skin with no pain","Only surface redness without blisters","Burns covering more than 50% of the body"],tag:"First Aid",exp:"Second-degree burns damage the epidermis and dermis, causing blisters, deep redness, moist skin, and significant pain. Cool with water; do NOT break blisters."},
+  {q:"AED 'no shock advised' means:",a:2,opts:["The patient is fine — stop CPR","The AED is broken","The rhythm is not shockable — continue CPR","Turn off the AED and call 911"],tag:"AED",exp:"'No shock advised' means the AED detected a non-shockable rhythm (asystole or PEA). Continue high-quality CPR and wait for the AED to re-analyze in 2 minutes."},
+  {q:"Eye irrigation for chemical splash should use:",a:3,opts:["Milk","Rubbing alcohol","Saline drops for 1 minute","Clean water or saline for at least 15–20 minutes"],tag:"First Aid",exp:"Chemical splash to the eyes requires immediate, continuous irrigation for at least 15–20 minutes. Hold the eye open and let water run from the inner corner outward."},
+  {q:"After providing first aid, it is important to:",a:1,opts:["Leave without documenting anything","Document what happened, what care was given, and report to arriving EMS","Advise the patient to not seek further care","Only document if the patient was unconscious"],tag:"Fundamentals",exp:"Documenting the incident and reporting to EMS ensures continuity of care and creates a record for medical providers treating the patient."},
+  {q:"Nitroglycerin tablets are used by some patients for:",a:0,opts:["Chest pain related to heart disease (angina)","Headaches","Asthma attacks","Allergic reactions"],tag:"First Aid",exp:"Nitroglycerin is a vasodilator used by patients with angina (chest pain from reduced blood flow to the heart). If a conscious patient has it prescribed, assist them in taking it."}
+]}
+];
+
+// ═══════════════════
+// STATE
+// ═══════════════════
+const S={mode:'classroom',course:null,qs:[],idx:0,correct:0,incorrect:0,
+  streak:0,best:0,answered:false,timerInt:null,timeLeft:0,totalTime:0,
+  fcIdx:0,fcFlipped:false,studySub:'quiz'};
+
+// ═══════════════════
+// UTILS
+// ═══════════════════
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pad(n){return String(n).padStart(2,'0')}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+
+// ═══════════════════
+// HOME
+// ═══════════════════
+function buildGrid(){
+  $('coursesGrid').innerHTML=COURSES.map(c=>`
+    <div class="ccard" onclick="startCourse('${c.id}')">
+      <div class="ccard-accent"></div>
+      <div class="ccard-in">
+        <div class="ccard-top">
+          <div class="cico">${c.icon}</div>
+          <span class="cqc">${c.questions.length} Questions</span>
+        </div>
+        <h3>${c.name}</h3>
+        <p>${c.full}</p>
+        <p style="margin-top:3px;font-size:.74rem">${c.desc}</p>
+      </div>
+      <div class="ccard-ft">
+        <div class="ctags">${c.tags.map(t=>`<span class="ctag">${t}</span>`).join('')}</div>
+        <button class="go-btn">Start →</button>
+      </div>
+    </div>`).join('');
+}
+
+function setMode(m){
+  S.mode=m;
+  document.querySelectorAll('.mopt').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+}
+
+// ═══════════════════
+// START COURSE
+// ═══════════════════
+function startCourse(id){
+  S.course=COURSES.find(c=>c.id===id);
+  // Shuffle both question order AND answer options
+  S.qs=shuffle(S.course.questions.map(q=>{
+    const opts=q.opts.map((o,i)=>({t:o,ok:i===q.a}));
+    shuffle(opts);
+    return{...q,opts:opts.map(o=>o.t),a:opts.findIndex(o=>o.ok)};
+  }));
+  S.idx=0;S.correct=0;S.incorrect=0;S.streak=0;S.best=0;S.answered=false;
+
+  if(S.mode==='timed'){
+    show('timed');
+    $('tCourseName').textContent=S.course.name;
+    S.totalTime=S.qs.length*90;
+    startTimer();
+    loadTimedQ();
+  } else {
+    show('quiz');
+    $('qHdrTitle').textContent=S.course.name+(S.mode==='classroom'?' · Classroom':' · Study');
+    const stabWrap=$('stabWrap');
+    stabWrap.style.display=S.mode==='study'?'block':'none';
+    $('revBtn').style.display=S.mode==='classroom'?'inline-block':'none';
+    if(S.mode==='study'){S.studySub='quiz';applySub()}
+    loadQ();
+  }
+}
+
+// ═══════════════════
+// QUIZ
+// ═══════════════════
+function loadQ(){
+  if(S.studySub==='flashcard'){loadFC();return}
+  S.answered=false;
+  const q=S.qs[S.idx],tot=S.qs.length;
+  $('progCt').textContent=`${S.idx+1} / ${tot}`;
+  $('progFill').style.width=(S.idx/tot*100)+'%';
+  $('qTag').textContent=q.tag||'General';
+  $('qNum').textContent=`Question ${pad(S.idx+1)}`;
+  const card=$('qCard');
+  card.classList.remove('qin');void card.offsetWidth;card.classList.add('qin');
+  $('qTxt').textContent=q.q;
+  $('ansList').innerHTML=q.opts.map((o,i)=>`
+    <button class="abtn" onclick="pick(${i})" id="a${i}">
+      <span class="altr">${['A','B','C','D'][i]}</span>
+      <span>${o}</span>
+      <span class="achk" id="ac${i}"></span>
+    </button>`).join('');
+  $('expBox').className='exp-box';
+  $('nxtBtn').classList.remove('on');
+  if(S.mode==='classroom')$('revBtn').style.display='inline-block';
+  updateStats();
+}
+
+function pick(i){
+  if(S.answered)return;
+  S.answered=true;
+  const q=S.qs[S.idx];
+  document.querySelectorAll('.abtn').forEach(b=>b.disabled=true);
+  if(i===q.a){$(`a${i}`).classList.add('correct');$(`ac${i}`).textContent='✓';S.correct++;S.streak++;S.best=Math.max(S.best,S.streak)}
+  else{$(`a${i}`).classList.add('wrong');$(`ac${i}`).textContent='✗';$(`a${q.a}`).classList.add('correct');$(`ac${q.a}`).textContent='✓';S.incorrect++;S.streak=0}
+  showExp(i===q.a,q.exp,false);
+  $('revBtn').style.display='none';
+  $('nxtBtn').classList.add('on');
+  updateStats();updateStreakUI();
+}
+
+function revealAnswer(){
+  if(S.answered)return;
+  S.answered=true;
+  const q=S.qs[S.idx];
+  document.querySelectorAll('.abtn').forEach(b=>b.disabled=true);
+  $(`a${q.a}`).classList.add('correct');$(`ac${q.a}`).textContent='✓';
+  S.streak=0;
+  showExp(true,q.exp,true);
+  $('revBtn').style.display='none';
+  $('nxtBtn').classList.add('on');
+  updateStats();updateStreakUI();
+}
+
+function showExp(ok,txt,neutral){
+  $('expRes').textContent=neutral?'Answer Revealed':ok?'✓ Correct!':'✗ Not quite.';
+  $('expTxt').textContent=txt;
+  $('expBox').className='exp-box on'+((!neutral&&!ok)?' w':'');
+}
+
+function advance(){
+  S.idx++;
+  if(S.idx>=S.qs.length){showResults();return}
+  loadQ();
+}
+
+// ═══════════════════
+// STUDY SUB-MODE
+// ═══════════════════
+function setStudySub(sub){
+  S.studySub=sub;
+  document.querySelectorAll('.stab').forEach((t,i)=>t.classList.toggle('active',['quiz','flashcard'][i]===sub));
+  applySub();
+}
+
+function applySub(){
+  const isQ=S.studySub==='quiz';
+  $('quizPanel').style.display=isQ?'flex':'none';
+  $('fcPanel').style.display=isQ?'none':'flex';
+  $('fcPanel').style.flexDirection='column';
+  $('statsBar').style.display=isQ?'flex':'none';
+  if(!isQ){S.fcIdx=0;S.fcFlipped=false;loadFC()}
+  else loadQ();
+}
+
+// ═══════════════════
+// FLASHCARDS
+// ═══════════════════
+function loadFC(){
+  const q=S.qs[S.fcIdx];
+  $('fcFront').textContent=q.q;$('fcBack').textContent=q.opts[q.a];$('fcTagLbl').textContent=q.tag||'General';
+  $('fcProg').textContent=`Card ${S.fcIdx+1} of ${S.qs.length}`;
+  $('fcCtr').textContent=`${S.fcIdx+1} / ${S.qs.length}`;
+  $('fcCard').classList.remove('flipped');S.fcFlipped=false;
+}
+function flipCard(){S.fcFlipped=!S.fcFlipped;$('fcCard').classList.toggle('flipped',S.fcFlipped)}
+function fcNav(d){S.fcIdx=(S.fcIdx+d+S.qs.length)%S.qs.length;loadFC()}
+
+// ═══════════════════
+// TIMED TEST
+// ═══════════════════
+function startTimer(){
+  clearInterval(S.timerInt);S.timeLeft=S.totalTime;updateTimerDisplay();
+  S.timerInt=setInterval(()=>{S.timeLeft--;updateTimerDisplay();if(S.timeLeft<=0){clearInterval(S.timerInt);showResults()}},1000);
+}
+function updateTimerDisplay(){
+  const m=Math.floor(S.timeLeft/60),s=S.timeLeft%60;
+  $('tVal').textContent=`${pad(m)}:${pad(s)}`;
+  const arc=$('tArc'),pct=S.timeLeft/S.totalTime;
+  arc.style.strokeDashoffset=170*(1-pct);
+  arc.classList.toggle('urg',S.timeLeft<=60);
+}
+function loadTimedQ(){
+  S.answered=false;const q=S.qs[S.idx];
+  $('tQNum').textContent=S.idx+1;$('tQTot').textContent=S.qs.length;
+  $('tProgFill').style.width=(S.idx/S.qs.length*100)+'%';
+  $('tTag').textContent=q.tag||'General';$('tNum').textContent=`Question ${pad(S.idx+1)}`;
+  const c=$('tCard');c.classList.remove('qin');void c.offsetWidth;c.classList.add('qin');
+  $('tTxt').textContent=q.q;
+  $('tAnsList').innerHTML=q.opts.map((o,i)=>`
+    <button class="abtn" onclick="tPick(${i})" id="ta${i}">
+      <span class="altr">${['A','B','C','D'][i]}</span>
+      <span>${o}</span>
+      <span class="achk" id="tac${i}"></span>
+    </button>`).join('');
+  $('tExpBox').className='exp-box';$('tNxtBtn').style.display='none';
+}
+function tPick(i){
+  if(S.answered)return;S.answered=true;const q=S.qs[S.idx];
+  document.querySelectorAll('#tAnsList .abtn').forEach(b=>b.disabled=true);
+  if(i===q.a){$(`ta${i}`).classList.add('correct');$(`tac${i}`).textContent='✓';S.correct++;S.streak++;S.best=Math.max(S.best,S.streak)}
+  else{$(`ta${i}`).classList.add('wrong');$(`tac${i}`).textContent='✗';$(`ta${q.a}`).classList.add('correct');$(`tac${q.a}`).textContent='✓';S.incorrect++;S.streak=0}
+  $('tExpRes').textContent=i===q.a?'✓ Correct!':'✗ Not quite.';
+  $('tExpTxt').textContent=q.exp;$('tExpBox').className='exp-box on'+(i!==q.a?' w':'');
+  $('tNxtBtn').style.display='block';
+  updateTStreak();
+}
+function tAdvance(){S.idx++;if(S.idx>=S.qs.length){clearInterval(S.timerInt);showResults();return}loadTimedQ()}
+
+// ═══════════════════
+// STATS / STREAK
+// ═══════════════════
+function updateStats(){
+  $('stCor').textContent=S.correct;$('stInc').textContent=S.incorrect;
+  $('stStr').textContent=S.streak;$('stRem').textContent=Math.max(0,S.qs.length-S.idx-1);
+}
+function updateStreakUI(){
+  const chip=$('streakChip');$('streakNum').textContent=S.streak;
+  chip.classList.toggle('on',S.streak>=2);
+  if(S.streak>=2){chip.style.animation='none';void chip.offsetWidth;chip.style.animation='streakPop .4s ease'}
+}
+function updateTStreak(){
+  const chip=$('tStreakChip');$('tStreakNum').textContent=S.streak;
+  chip.classList.toggle('on',S.streak>=2);
+  if(S.streak>=2){chip.style.animation='none';void chip.offsetWidth;chip.style.animation='streakPop .4s ease'}
+}
+
+// ═══════════════════
+// RESULTS
+// ═══════════════════
+function showResults(){
+  clearInterval(S.timerInt);
+  const tot=S.qs.length,pct=Math.round((S.correct/tot)*100);
+  $('rPct').textContent=pct+'%';$('rCor').textContent=S.correct;$('rInc').textContent=S.incorrect;$('rBest').textContent=S.best;
+  let title,sub,badge;
+  if(pct>=90){title='Outstanding!';sub='That is exam-ready performance. You know this material cold.';badge='🏆 Top Score'}
+  else if(pct>=80){title='Strong Work';sub='Solid score. Review the questions you missed and you will be ready.';badge='✨ Well Done'}
+  else if(pct>=70){title='Good Progress';sub='You are getting there. Focus on the topics where you missed questions.';badge='📈 Keep Going'}
+  else if(pct>=60){title='Keep Studying';sub='A little more review and you will see big improvement next time.';badge='📚 Study More'}
+  else{title='Start Again';sub='Do not get discouraged. Every question you miss is one you will know next time.';badge='💪 You Got This'}
+  $('rTitle').textContent=title;$('rSub').textContent=sub;$('rBadge').textContent=badge;
+  const rf=$('rfill');
+  rf.className='rfill'+(pct>=80?' hi':pct>=60?' mid':'');
+  rf.style.strokeDashoffset=440*(1-pct/100);
+  show('results');
+  if(pct>=80)confetti();
+}
+function retryQuiz(){startCourse(S.course.id)}
+function goHome(){clearInterval(S.timerInt);show('home')}
+function confirmExit(){if(confirm('Exit quiz? Your progress will be lost.')){clearInterval(S.timerInt);show('home')}}
+
+// ═══════════════════
+// CONFETTI
+// ═══════════════════
+function confetti(){
+  const cv=$('confetti-canvas');cv.style.display='block';cv.width=innerWidth;cv.height=innerHeight;
+  const ctx=cv.getContext('2d');
+  const colors=['#D32F2F','#F5C842','#fff','#22C55E','#60A5FA','#F472B6','#A78BFA'];
+  const ps=Array.from({length:180},()=>({
+    x:Math.random()*cv.width,y:-Math.random()*cv.height*.5,
+    w:Math.random()*12+4,h:Math.random()*5+2,
+    color:colors[Math.floor(Math.random()*colors.length)],
+    ang:Math.random()*360,vx:(Math.random()-.5)*3.5,vy:Math.random()*4+1.5,va:(Math.random()-.5)*9
+  }));
+  let f=0;
+  (function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang*Math.PI/180);
+      ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,1-f/130);
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+      p.x+=p.vx;p.y+=p.vy;p.ang+=p.va;
+    });
+    f++;if(f<150)requestAnimationFrame(draw);
+    else{cv.style.display='none'}
+  })();
+}
+
+// INIT
+buildGrid();
+</script>
+</body>
+</html>
